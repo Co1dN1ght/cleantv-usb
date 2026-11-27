@@ -1,0 +1,7 @@
+/platform-tools/
+/.device-backups/
+**/.gradle/
+**/build/
+**/local.properties
+**/*.jks
+**/*.keystore
