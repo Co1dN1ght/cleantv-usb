@@ -76,10 +76,14 @@ APK 校验值见 [sha256.json](apks/sha256.json)。定制 CleanYourTV 使用 JDK
 
 ## 源码和致谢
 
+感谢以下项目的维护者和贡献者提供桌面、播放器源码及直播订阅。
+
 | 上游项目 | 本项目如何使用 |
 | --- | --- |
 | [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) · `be608705` | 基于其桌面源码构建。本项目在 [config.xml](sources/cleanyourtv/launcher/app/src/main/res/values/config.xml) 中启用玻璃 Dock，并将 TVBox 设为首个收藏项。 |
-| [j4Uq/TVBoxOSC](https://github.com/j4Uq/TVBoxOSC) · `4d3cbb3` | 基于发布版 `20261111-1518` 的 q215613905 源码重建 Java 通用 ARM APK。对应的[应用源码归档](sources/TVBoxOSC/sourceCode-89ec1b7.tar.xz)来自同一发布页。 |
+| [j4Uq/TVBoxOSC](https://github.com/j4Uq/TVBoxOSC) · `4d3cbb3` | 提供构建流程及 `20261111-1518` 发布版的[应用源码归档](sources/TVBoxOSC/sourceCode-89ec1b7.tar.xz)。 |
+| [q215613905/TVBoxOS](https://github.com/q215613905/TVBoxOS) 与 [CatVodTVOfficial/TVBoxOSC](https://github.com/CatVodTVOfficial/TVBoxOSC) | TVBox CleanTV 使用前者的 Java 通用 ARM 版本源码构建。后者是 TVBoxOSC 发布仓库列出的上游项目。 |
+| [vbskycn/iptv](https://github.com/vbskycn/iptv) | 维护内置直播配置所引用的 IPv4 和 IPv6 M3U 订阅。TVBox 在使用时从上游获取频道列表。 |
 | [techgenius1/tvOS-Launcher](https://github.com/techgenius1/tvOS-Launcher) · `b149429` | 参考其桌面布局。保留源码与官方 `v2.2.5` APK，可手动安装为备选 Home，安装脚本使用定制 CleanYourTV。 |
 
 各上游组件适用其各自许可证与声明，见 [CleanYourTV MIT](sources/cleanyourtv/LICENSE)、[tvOS Launcher Apache-2.0](sources/tvOS-Launcher/LICENSE) 和 TVBox 源码归档内的 AGPL-3.0 许可。
