@@ -1,0 +1,101 @@
+diff --git a/app/build.gradle b/app/build.gradle
+index 4f40997..c78ad35 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -4,10 +4,10 @@ android {
+     compileSdkVersion 33
+ 
+     defaultConfig {
+-        applicationId 'com.github.tvbox.osc.jun'
++        applicationId 'io.github.co1dn1ght.cleantv.tvbox'
+         targetSdkVersion 28
+         versionCode 1
+-        versionName '20261111-1518'
++        versionName '20261111-1518-cleantv.1'
+         multiDexEnabled true
+         //设置room的Schema的位置
+         javaCompileOptions {
+@@ -102,6 +102,7 @@ android {
+         }
+         release {
+             minifyEnabled true
++            signingConfig signingConfigs.debug
+         }
+     }
+ 
+diff --git a/app/src/main/java/com/github/tvbox/osc/api/ApiConfig.java b/app/src/main/java/com/github/tvbox/osc/api/ApiConfig.java
+index 21e60a2..9a8144a 100644
+--- a/app/src/main/java/com/github/tvbox/osc/api/ApiConfig.java
++++ b/app/src/main/java/com/github/tvbox/osc/api/ApiConfig.java
+@@ -255,16 +255,42 @@ public class ApiConfig {
+         });
+     }
+ 
+-    public void loadLiveConfig(boolean useCache, LoadConfigCallback callback) {
+-        String apiUrl = Hawk.get(HawkConfig.LIVE_API_URL, "");
+-        if (apiUrl.isEmpty()) {
+-            apiUrl = Hawk.get(HawkConfig.API_URL, "");
++    private static final String BUILTIN_LIVE_CONFIG = "asset:tvbox-live.json";
++
++    private static String selectedLiveConfig() {
++        String configured = Hawk.get(HawkConfig.LIVE_API_URL, "");
++        if (!TextUtils.isEmpty(configured)) return configured;
++        return BUILTIN_LIVE_CONFIG;
++    }
++
++    private void loadBuiltinLiveConfig(LoadConfigCallback callback) {
++        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
++                App.getInstance().getAssets().open("tvbox-live.json"), "UTF-8"))) {
++            StringBuilder json = new StringBuilder();
++            String line;
++            while ((line = reader.readLine()) != null) {
++                json.append(line).append('\n');
++            }
++            parseLiveConfigContent(BUILTIN_LIVE_CONFIG, json.toString());
++        } catch (Exception error) {
++            LOG.i("Could not load bundled live configuration: " + error.getMessage());
++            callback.error("内置直播配置读取失败");
++            return;
+         }
+-        if (apiUrl.isEmpty()) {
+-            callback.error("-1");
++        if (!hasLiveConfigResult()) {
++            callback.error("内置直播配置解析失败");
++            return;
++        }
++        loadedLiveConfigUrl = BUILTIN_LIVE_CONFIG;
++        callback.success();
++    }
++
++    public void loadLiveConfig(boolean useCache, LoadConfigCallback callback) {
++        final String liveApiUrl = selectedLiveConfig();
++        if (BUILTIN_LIVE_CONFIG.equals(liveApiUrl)) {
++            loadBuiltinLiveConfig(callback);
+             return;
+         }
+-        final String liveApiUrl = apiUrl;
+         String liveApiConfigUrl = configUrl(liveApiUrl);
+         final String liveConfigKey = TempKey;
+         File live_cache = new File(App.getInstance().getFilesDir().getAbsolutePath() + "/" + MD5.encode(liveApiUrl));
+@@ -323,8 +349,7 @@ public class ApiConfig {
+     }
+ 
+     public boolean shouldReloadLiveConfig() {
+-        String apiUrl = Hawk.get(HawkConfig.LIVE_API_URL, "");
+-        if (apiUrl.isEmpty()) apiUrl = Hawk.get(HawkConfig.API_URL, "");
++        String apiUrl = selectedLiveConfig();
+         return liveChannelGroupList == null || liveChannelGroupList.isEmpty() || !apiUrl.equals(loadedLiveConfigUrl);
+     }
+ 
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index ea8062c..f7f4cad 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -1,6 +1,6 @@
+ <resources>
+     <!--  app名称   -->
+-    <string name="app_name">TVBox</string>
++    <string name="app_name">TVBox CleanTV</string>
+     <string name="_00_00_00_00">00:00 | 00:00</string>
+     <string name="_1024_x_768">[ 1024 x 768 ]</string>
+     <string name="http">http://</string>

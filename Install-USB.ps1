@@ -9,7 +9,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $apkFolder = Join-Path $PSScriptRoot 'apks'
-$tvBox = 'com.github.tvbox.osc.jun'
+$tvBox = 'io.github.co1dn1ght.cleantv.tvbox'
 $manifest = Get-Content -LiteralPath (Join-Path $apkFolder 'sha256.json') -Raw | ConvertFrom-Json
 
 foreach ($name in 'TVBox.apk', 'CleanYourTV.apk', 'tvOS-Launcher.apk') {
@@ -70,7 +70,7 @@ $playerQuery = @('shell', 'cmd', 'package', 'resolve-activity', '--brief', '-a',
 $player = @(foreach ($category in 'android.intent.category.LEANBACK_LAUNCHER', 'android.intent.category.LAUNCHER') {
     Invoke-CleanTvAdb -Arguments ($playerQuery + @('-c', $category, $tvBox))
 })
-if (-not ($player -match '^com\.github\.tvbox\.osc\.jun/')) {
+if (-not ($player -match "^$([regex]::Escape($tvBox))/")) {
     throw 'TVBox installed, but Android did not report a launchable TVBox activity.'
 }
 $started = @(Invoke-CleanTvAdb -Arguments @('shell', 'am', 'start', '-W', '-n', $cleanTvLauncherActivity))
@@ -82,4 +82,4 @@ if ($SetHome) {
         Write-Warning "Home selection failed. Choose CleanYourTV in the Android Home app settings. $($_.Exception.Message)"
     }
 }
-Write-Host 'CleanYourTV has opened. TVBox is the first configured favorite in its Dock.'
+Write-Host 'CleanYourTV has opened. Open TVBox CleanTV > Live to use the bundled playlist configuration.'

@@ -52,18 +52,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Restore-USB.ps1" -Hom
 
 ## 电视频道直播
 
-TVBox 可通过本仓库的 [直播配置](config/tvbox-live.json) 加载 [vbskycn/iptv](https://github.com/vbskycn/iptv) 的 M3U 频道列表。配置直接引用上游订阅，默认使用 IPv4，IPv6 可在直播设置中切换线路。
+从 CleanYourTV 的 Dock 打开 **TVBox CleanTV → 直播** 就能加载 [vbskycn/iptv](https://github.com/vbskycn/iptv) 的频道列表。定制 APK 内置了 [直播配置](config/tvbox-live.json)，首次使用默认选择 IPv4。电视需要联网获取上游 M3U，IPv6 可以在直播设置中切换。
 
-1. 在电视上打开「TVBox → 设置 → 配置地址」。
-2. 粘贴以下地址并确认。已经配置点播的用户可以把 JSON 中的 `lives` 条目合并到自己的配置中，保留原有频道和点播站点。
-
-   ```text
-   https://raw.githubusercontent.com/Co1dN1ght/cleantv-usb/main/config/tvbox-live.json
-   ```
-
-3. 回到 TVBox 打开「直播」选台。电视需要联网获取订阅，频道是否可播放取决于上游源和电视的网络。
-
-如果希望从桌面直接启动独立的直播播放器，可以另外安装 [OpenTVPlayer](https://github.com/a270443177/OpenTVPlayer) 或 [我的电视](https://github.com/yaoxieyoulei/mytv-android)。这两个项目都支持遥控器和 M3U，自行安装的版本需与设备兼容。
+TVBox CleanTV 使用独立的 Android 包名，可与此前安装的 TVBox 共存。原版的点播配置和历史留在原版里。如需在定制版使用自己的配置，可以在应用设置中添加。定制版优先使用应用设置里的直播地址，清空该地址即可恢复内置配置。
 
 ## 固件线刷与开机广告
 
@@ -79,12 +70,16 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Install-USB.ps1" -Ver
 
 APK 校验值见 [sha256.json](apks/sha256.json)。定制 CleanYourTV 使用 JDK 17、Android SDK Platform 34 和 Build Tools 34.0.0 构建。在 `sources/cleanyourtv/launcher` 运行 `.\gradlew.bat assembleRelease`。APK 生成在 `app/build/outputs/apk/release/app-release.apk`。更换构建产物后，更新相应校验值。Gradle 使用本机调试密钥签名，换密钥后 Android 会拒绝原位更新。
 
+### 重建 TVBox CleanTV
+
+使用 JDK 17 和 Android SDK Platform 33。把 [上游源码归档](sources/TVBoxOSC/sourceCode-89ec1b7.tar.xz) 解压到独立的构建目录。在构建目录运行 `git apply --ignore-space-change` 并传入 [builtin-live.patch](sources/TVBoxOSC/builtin-live.patch) 的绝对路径。把 [tvbox-live.json](config/tvbox-live.json) 复制到构建目录的 `app/src/main/assets/`，在构建目录的 `local.properties` 设置 `sdk.dir`，再运行 `.\gradlew.bat :app:assembleJavaRelease`。产物是 `app/build/outputs/apk/java/release/TVBox_release-java.apk`。替换安装包里的 `apks/TVBox.apk` 后同步更新校验值。
+
 ## 源码和致谢
 
 | 上游项目 | 本项目如何使用 |
 | --- | --- |
 | [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) · `be608705` | 基于其桌面源码构建。本项目在 [config.xml](sources/cleanyourtv/launcher/app/src/main/res/values/config.xml) 中启用玻璃 Dock，并将 TVBox 设为首个收藏项。 |
-| [j4Uq/TVBoxOSC](https://github.com/j4Uq/TVBoxOSC) · `4d3cbb3` | 使用发布版 `20261111-1518` 的 q215613905 Java 通用 ARM APK。对应的[应用源码归档](sources/TVBoxOSC/sourceCode-89ec1b7.tar.xz)来自同一发布页。 |
+| [j4Uq/TVBoxOSC](https://github.com/j4Uq/TVBoxOSC) · `4d3cbb3` | 基于发布版 `20261111-1518` 的 q215613905 源码重建 Java 通用 ARM APK。对应的[应用源码归档](sources/TVBoxOSC/sourceCode-89ec1b7.tar.xz)来自同一发布页。 |
 | [techgenius1/tvOS-Launcher](https://github.com/techgenius1/tvOS-Launcher) · `b149429` | 参考其桌面布局。保留源码与官方 `v2.2.5` APK，可手动安装为备选 Home，安装脚本使用定制 CleanYourTV。 |
 
 各上游组件适用其各自许可证与声明，见 [CleanYourTV MIT](sources/cleanyourtv/LICENSE)、[tvOS Launcher Apache-2.0](sources/tvOS-Launcher/LICENSE) 和 TVBox 源码归档内的 AGPL-3.0 许可。
