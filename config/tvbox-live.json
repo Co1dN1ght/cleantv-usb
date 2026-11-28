@@ -1,0 +1,15 @@
+{
+  "sites": [],
+  "lives": [
+    {
+      "name": "vbskycn IPTV · IPv4",
+      "type": 0,
+      "url": "https://raw.githubusercontent.com/vbskycn/iptv/refs/heads/master/tv/iptv4.m3u"
+    },
+    {
+      "name": "vbskycn IPTV · IPv6",
+      "type": 0,
+      "url": "https://raw.githubusercontent.com/vbskycn/iptv/refs/heads/master/tv/iptv6.m3u"
+    }
+  ]
+}

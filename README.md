@@ -52,7 +52,16 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Restore-USB.ps1" -Hom
 
 ## 电视频道直播
 
-随包的 TVBox 已有「直播」入口。通过 TVBox 的配置接口载入包含 `lives` 的配置，再打开「直播」选择频道。该版本支持 M3U 播放列表。请使用自己有权访问的频道订阅，本仓库未附带频道订阅。
+TVBox 可通过本仓库的 [直播配置](config/tvbox-live.json) 加载 [vbskycn/iptv](https://github.com/vbskycn/iptv) 的 M3U 频道列表。配置直接引用上游订阅，默认使用 IPv4，IPv6 可在直播设置中切换线路。
+
+1. 在电视上打开「TVBox → 设置 → 配置地址」。
+2. 粘贴以下地址并确认。已经配置点播的用户可以把 JSON 中的 `lives` 条目合并到自己的配置中，保留原有频道和点播站点。
+
+   ```text
+   https://raw.githubusercontent.com/Co1dN1ght/cleantv-usb/main/config/tvbox-live.json
+   ```
+
+3. 回到 TVBox 打开「直播」选台。电视需要联网获取订阅，频道是否可播放取决于上游源和电视的网络。
 
 如果希望从桌面直接启动独立的直播播放器，可以另外安装 [OpenTVPlayer](https://github.com/a270443177/OpenTVPlayer) 或 [我的电视](https://github.com/yaoxieyoulei/mytv-android)。这两个项目都支持遥控器和 M3U，自行安装的版本需与设备兼容。
 
