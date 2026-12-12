@@ -12,9 +12,20 @@ $apkFolder = Join-Path $PSScriptRoot 'apks'
 $tvBox = 'io.github.co1dn1ght.cleantv.tvbox'
 $manifest = Get-Content -LiteralPath (Join-Path $apkFolder 'sha256.json') -Raw | ConvertFrom-Json
 
+function Get-ApkHash {
+    param([string]$Path)
+    # InputStream avoids the path lookup skipped by Windows PowerShell 5.1 under -WhatIf.
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash
+    } finally {
+        $stream.Dispose()
+    }
+}
+
 foreach ($name in 'TVBox.apk', 'CleanYourTV.apk', 'tvOS-Launcher.apk') {
     $path = Join-Path $apkFolder $name
-    if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $manifest.$name) {
+    if ((Get-ApkHash -Path $path) -ne $manifest.$name) {
         throw "APK failed SHA-256 verification: $name"
     }
     Write-Host "Verified $name"
